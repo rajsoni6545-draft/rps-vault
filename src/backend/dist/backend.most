@@ -1,0 +1,245 @@
+// Version: 1.0.0
+type ActionKind__280202729 =
+  {
+    #addNote;
+    #compressFile;
+    #deleteFile;
+    #deleteNote;
+    #editNote;
+    #renameFile;
+    #renameNote;
+    #restoreNote;
+    #revokeShare;
+    #shareFile;
+    #shareNote;
+    #uploadFile
+  };
+type ActivityEntry__497453047 =
+  {
+    action : ActionKind__280202729;
+    id : ActivityId__326478791;
+    targetName : Text;
+    timestamp : Timestamp__301639476
+  };
+type ActivityId__326478791 = Nat;
+type BookmarkInternal__510246352 =
+  {
+    var bookmarkLabel : Text;
+    createdAt : Nat;
+    id : Nat;
+    targetId : Nat;
+    targetType : Text
+  };
+type ChatMessage__559859432 =
+  {
+    content : Text;
+    deliveredTo : [Text];
+    editedAt : ?Timestamp__301639476;
+    fileName : ?Text;
+    fileSize : ?Nat;
+    fileType : ?Text;
+    fileUrl : ?Text;
+    id : Nat;
+    isBlocked : Bool;
+    isDeleted : Bool;
+    isEdited : Bool;
+    isForwarded : Bool;
+    isPinned : Bool;
+    messageType : Text;
+    replyToContent : ?Text;
+    replyToId : ?Nat;
+    replyToSender : ?Text;
+    senderName : Text;
+    timestamp : Timestamp__301639476
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type FileId__283657257 = Nat;
+type FileRecord__132143189 =
+  {
+    var compressedSize : Nat;
+    var fileType : Text;
+    id : FileId__283657257;
+    var isCompressed : Bool;
+    var isFavorite : Bool;
+    var name : Text;
+    var originalSize : Nat;
+    var publicUrl : Text;
+    var shareToken : ?ShareToken__88370002;
+    var size : Nat;
+    var subject : Text;
+    var uploadedAt : Timestamp__301639476
+  };
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type List__415060402<T> = List__790383201<T>;
+type List__790383201<T> =
+  {
+    var blockIndex : Nat__490723111;
+    var blocks : [var [var ?T]];
+    var elementIndex : Nat__490723111
+  };
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type NoteId__167160349 = Nat;
+type NoteVersion__378558045 =
+  {content : Text; savedAt : Timestamp__301639476};
+type Note__1063160515 =
+  {
+    var content : Text;
+    var createdAt : Timestamp__301639476;
+    id : NoteId__167160349;
+    var isFavorite : Bool;
+    var isPinned : Bool;
+    var tags : [Text];
+    var title : Text;
+    var updatedAt : Timestamp__301639476;
+    var versions : [NoteVersion__378558045]
+  };
+type PresenceRecord__736617093 =
+  {var lastSeenAt : Timestamp__301639476; senderName : Text};
+type ReadReceipt__597899175 =
+  {messageId : Nat; readAt : Timestamp__301639476; senderName : Text};
+type ShareToken__88370002 = Text;
+type StudySessionInternal__15811437 =
+  {
+    createdAt : Nat;
+    var description : Text;
+    var durationMinutes : Nat;
+    id : Nat;
+    var isCompleted : Bool;
+    var scheduledAt : Nat;
+    var title : Text
+  };
+type TaskInternal__918657808 =
+  {
+    createdAt : Nat;
+    var description : Text;
+    var dueDate : Nat;
+    id : Nat;
+    var isCompleted : Bool;
+    var priority : Text;
+    var title : Text
+  };
+type Timestamp__301639476 = Int;
+type TypingRecord__312271527 =
+  {var lastTypingAt : Timestamp__301639476; senderName : Text};
+type UserBanRecord__1060797477 =
+  {
+    var banExpiresAt : Timestamp__301639476;
+    var isBanned : Bool;
+    senderName : Text;
+    var violationCount : Nat
+  };
+actor {
+  stable activityFeed :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?ActivityEntry__497453047]];
+      var elementIndex : Nat__490723111
+    };
+  stable chatBanRecords :
+    {
+      var root : Node__46230540<Text, UserBanRecord__1060797477>;
+      var size : Nat__490723111
+    };
+  stable chatCounters :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Nat]];
+      var elementIndex : Nat__490723111
+    };
+  stable chatMessages :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?ChatMessage__559859432]];
+      var elementIndex : Nat__490723111
+    };
+  stable chatPresenceRecords :
+    {
+      var root : Node__46230540<Text, PresenceRecord__736617093>;
+      var size : Nat__490723111
+    };
+  stable chatReadReceipts :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?ReadReceipt__597899175]];
+      var elementIndex : Nat__490723111
+    };
+  stable chatTypingRecords :
+    {
+      var root : Node__46230540<Text, TypingRecord__312271527>;
+      var size : Nat__490723111
+    };
+  stable fileBlobs :
+    {
+      var root : Node__46230540<FileId__283657257, List__415060402<Blob>>;
+      var size : Nat__490723111
+    };
+  stable fileCounters :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Nat]];
+      var elementIndex : Nat__490723111
+    };
+  stable fileShareTokens :
+    {
+      var root : Node__46230540<ShareToken__88370002, FileId__283657257>;
+      var size : Nat__490723111
+    };
+  stable files :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?FileRecord__132143189]];
+      var elementIndex : Nat__490723111
+    };
+  stable incompleteUploads :
+    {
+      var root : Node__46230540<FileId__283657257, Bool>;
+      var size : Nat__490723111
+    };
+  stable noteCounters :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Nat]];
+      var elementIndex : Nat__490723111
+    };
+  stable noteShareTokens :
+    {
+      var root : Node__46230540<ShareToken__88370002, NoteId__167160349>;
+      var size : Nat__490723111
+    };
+  stable notes :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Note__1063160515]];
+      var elementIndex : Nat__490723111
+    };
+  stable studyBookmarks :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?BookmarkInternal__510246352]];
+      var elementIndex : Nat__490723111
+    };
+  stable studyCounters :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Nat]];
+      var elementIndex : Nat__490723111
+    };
+  stable studySessions :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?StudySessionInternal__15811437]];
+      var elementIndex : Nat__490723111
+    };
+  stable studyTasks :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?TaskInternal__918657808]];
+      var elementIndex : Nat__490723111
+    }
+};

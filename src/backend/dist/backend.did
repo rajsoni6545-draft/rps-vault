@@ -1,0 +1,261 @@
+type Timestamp = int;
+type Task = 
+ record {
+   createdAt: nat;
+   description: text;
+   dueDate: nat;
+   id: nat;
+   isCompleted: bool;
+   priority: text;
+   title: text;
+ };
+type StudySession = 
+ record {
+   createdAt: nat;
+   description: text;
+   durationMinutes: nat;
+   id: nat;
+   isCompleted: bool;
+   scheduledAt: nat;
+   title: text;
+ };
+type ShareToken = text;
+type NoteVersion = 
+ record {
+   content: text;
+   savedAt: Timestamp;
+ };
+type NotePublic = 
+ record {
+   content: text;
+   createdAt: Timestamp;
+   id: NoteId;
+   isFavorite: bool;
+   isPinned: bool;
+   shareToken: opt ShareToken;
+   tags: vec text;
+   title: text;
+   updatedAt: Timestamp;
+   versions: vec NoteVersion;
+ };
+type NoteId = nat;
+type FileUploadInput = 
+ record {
+   fileType: text;
+   name: text;
+   size: nat;
+ };
+type FilePublic = 
+ record {
+   compressedSize: nat;
+   fileType: text;
+   id: FileId;
+   isCompressed: bool;
+   isFavorite: bool;
+   name: text;
+   originalSize: nat;
+   publicUrl: text;
+   shareToken: opt ShareToken;
+   size: nat;
+   subject: text;
+   uploadedAt: Timestamp;
+ };
+type FileId = nat;
+type FileDownload = 
+ record {
+   "blob": blob;
+   fileType: text;
+   id: FileId;
+   name: text;
+ };
+type ChatMessage = 
+ record {
+   content: text;
+   deliveredTo: vec text;
+   editedAt: opt Timestamp;
+   fileName: opt text;
+   fileSize: opt nat;
+   fileType: opt text;
+   fileUrl: opt text;
+   id: nat;
+   isBlocked: bool;
+   isDeleted: bool;
+   isEdited: bool;
+   isForwarded: bool;
+   isPinned: bool;
+   messageType: text;
+   replyToContent: opt text;
+   replyToId: opt nat;
+   replyToSender: opt text;
+   senderName: text;
+   timestamp: Timestamp;
+ };
+type Bookmark = 
+ record {
+   bookmarkLabel: text;
+   createdAt: nat;
+   id: nat;
+   targetId: nat;
+   targetType: text;
+ };
+type ActivityId = nat;
+type ActivityEntry = 
+ record {
+   action: ActionKind;
+   id: ActivityId;
+   targetName: text;
+   timestamp: Timestamp;
+ };
+type ActionKind = 
+ variant {
+   addNote;
+   compressFile;
+   deleteFile;
+   deleteNote;
+   editNote;
+   renameFile;
+   renameNote;
+   restoreNote;
+   revokeShare;
+   shareFile;
+   shareNote;
+   uploadFile;
+ };
+service : {
+  addBookmark: (targetId: nat, targetType: text, bookmarkLabel: text) ->
+   (Bookmark);
+  addNote: (title: text, content: text, tags: vec text) -> (NoteId);
+  addStudySession: (title: text, description: text, scheduledAt: nat,
+   durationMinutes: nat) -> (StudySession);
+  addTask: (title: text, description: text, dueDate: nat, priority: text) ->
+   (Task);
+  appendFileChunk: (fileId: FileId, chunk: blob) -> (bool);
+  banUser: (senderName: text, durationMinutes: nat) -> (bool);
+  deleteFile: (id: FileId) -> (bool);
+  deleteMessage: (messageId: nat, senderName: text) ->
+   (variant {
+      err: text;
+      ok;
+    });
+  deleteNote: (id: NoteId) -> (bool);
+  deleteStudySession: (id: nat) -> (bool);
+  deleteTask: (id: nat) -> (bool);
+  downloadFile: (id: FileId) -> (opt FileDownload) query;
+  downloadFileChunk: (id: FileId, chunkIndex: nat, chunkSize: nat) ->
+   (opt record {
+          chunk: blob;
+          totalChunks: nat;
+          totalSize: nat;
+        }) query;
+  editMessage: (messageId: nat, senderName: text, newContent: text) ->
+   (variant {
+      err: text;
+      ok;
+    });
+  editNote: (id: NoteId, title: text, content: text, tags: vec text) ->
+   (bool);
+  forwardMessage: (originalMessageId: nat, senderName: text) ->
+   (variant {
+      err: text;
+      ok: nat;
+    });
+  getActivity: (offset: nat, limit: nat) -> (vec ActivityEntry) query;
+  getBookmarks: () -> (vec Bookmark) query;
+  getChatBanStatus: (senderName: text) ->
+   (record {
+      banExpiresAt: nat;
+      isBanned: bool;
+    }) query;
+  getFile: (id: FileId) -> (opt FilePublic) query;
+  getFileByToken: (token: ShareToken) -> (opt FilePublic) query;
+  getMessageCount: () -> (nat) query;
+  getMessages: (limit: nat) -> (vec ChatMessage) query;
+  getNote: (id: NoteId) -> (opt NotePublic) query;
+  getNoteByToken: (token: ShareToken) -> (opt NotePublic) query;
+  getOnlineUsers: () -> (vec text) query;
+  getPinnedMessages: () -> (vec ChatMessage) query;
+  getReadReceipts: (messageId: nat) -> (vec text) query;
+  getRecentNotes: (limit: nat) -> (vec NotePublic) query;
+  getStorageStats: () -> (record {
+                            quota: nat;
+                            used: nat;
+                          }) query;
+  getStudySessions: () -> (vec StudySession) query;
+  getTasks: () -> (vec Task) query;
+  getTypingUsers: () -> (vec text) query;
+  getUploadedSize: (fileId: FileId) -> (nat) query;
+  isBookmarked: (targetId: nat, targetType: text) -> (bool) query;
+  isDuplicateFileName: (name: text) -> (bool) query;
+  isDuplicateNoteTitle: (title: text) -> (bool) query;
+  listFiles: () -> (vec FilePublic) query;
+  listNotes: () -> (vec NotePublic) query;
+  markDelivered: (senderName: text, upToMessageId: nat) -> ();
+  markFileCompressed: (id: FileId, compressedSize: nat) -> (bool);
+  markMessagesRead: (senderName: text, upToMessageId: nat) -> ();
+  markSessionComplete: (id: nat) -> (variant {
+                                       err: text;
+                                       ok: StudySession;
+                                     });
+  markUploadComplete: (fileId: FileId) -> (bool);
+  pinMessage: (messageId: nat) -> (variant {
+                                     err: text;
+                                     ok;
+                                   });
+  removeBookmark: (id: nat) -> (bool);
+  renameFile: (id: FileId, newName: text) -> (bool);
+  renameNote: (id: NoteId, newTitle: text) -> (bool);
+  reportViolation: (senderName: text) -> (nat);
+  restoreNoteVersion: (id: NoteId, versionIndex: nat) -> (bool);
+  revokeFileShare: (id: FileId) -> (bool);
+  revokeNoteShare: (id: NoteId) -> (bool);
+  sendFileMessage: (senderName: text, fileName: text, fileUrl: text,
+   fileSize: nat, fileType: text, replyToId: opt nat) ->
+   (variant {
+      err: text;
+      ok: nat;
+    });
+  sendMessage: (senderName: text, content: text, replyToId: opt nat) ->
+   (variant {
+      err: text;
+      ok: nat;
+    });
+  setFileSubject: (fileId: FileId, subject: text) -> (bool);
+  setTyping: (senderName: text, isTyping: bool) -> ();
+  shareFile: (id: FileId) -> (opt ShareToken);
+  shareNote: (id: NoteId) -> (opt ShareToken);
+  toggleBookmark: (targetId: nat, targetType: text, bookmarkLabel: text) ->
+   (bool);
+  toggleFileFavorite: (id: FileId) -> (bool);
+  toggleNoteFavorite: (id: NoteId) -> (bool);
+  toggleNotePin: (id: NoteId) -> (bool);
+  toggleTaskComplete: (id: nat) -> (variant {
+                                      err: text;
+                                      ok: Task;
+                                    });
+  unbanUser: (senderName: text) -> (bool);
+  unpinMessage: (messageId: nat) -> (variant {
+                                       err: text;
+                                       ok;
+                                     });
+  updatePresence: (senderName: text) -> ();
+  updateStudySession: (id: nat, title: text, description: text, scheduledAt:
+   nat, durationMinutes: nat, isCompleted: bool) ->
+   (variant {
+      err: text;
+      ok: StudySession;
+    });
+  updateTask: (id: nat, title: text, description: text, dueDate: nat,
+   priority: text, isCompleted: bool) -> (variant {
+                                            err: text;
+                                            ok: Task;
+                                          });
+  uploadFile: (input: FileUploadInput, "blob": blob) -> (FileId);
+  uploadFileWithStatus: (input: FileUploadInput, "blob": blob) ->
+   (variant {
+      err: text;
+      ok: record {
+            id: FileId;
+            status: text;
+          };
+    });
+}

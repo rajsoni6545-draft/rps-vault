@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RPS Digital Vault</title>
+    <meta name="description" content="RPS Digital Vault — Shared school drive with notes, files, and AI assistant" />
+    <meta property="og:title" content="RPS Digital Vault" />
+    <meta property="og:description" content="RPS Digital Vault — Shared school drive with notes, files, and AI assistant" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <style>
+      /* Vault pre-render loading screen — prevents old UI flash */
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html, body {
+        background: #050d16;
+        color: #e5e5e5;
+        font-family: 'Courier New', Courier, monospace;
+      }
+
+      #vault-loading {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        background: linear-gradient(180deg, #050d16 0%, #02060e 100%);
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+      }
+
+      #vault-loading.vault-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .vault-logo {
+        font-size: 2.5rem;
+        filter: drop-shadow(0 0 16px rgba(0,255,128,0.5));
+        animation: vault-pulse 2s ease-in-out infinite;
+      }
+
+      .vault-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(0,255,128,0.9);
+        text-shadow: 0 0 20px rgba(0,255,128,0.4), 0 0 40px rgba(0,255,128,0.15);
+      }
+
+      .vault-subtitle {
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.25);
+        margin-top: -12px;
+      }
+
+      .vault-spinner {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .vault-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(0,255,128,0.7);
+        box-shadow: 0 0 8px rgba(0,255,128,0.4);
+        animation: vault-dot-bounce 1.2s ease-in-out infinite;
+      }
+
+      .vault-dot:nth-child(2) { animation-delay: 0.2s; }
+      .vault-dot:nth-child(3) { animation-delay: 0.4s; }
+
+      .vault-status {
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: rgba(0,200,255,0.45);
+        margin-top: -4px;
+      }
+
+      @keyframes vault-pulse {
+        0%, 100% { filter: drop-shadow(0 0 12px rgba(0,255,128,0.4)); }
+        50% { filter: drop-shadow(0 0 24px rgba(0,255,128,0.7)); }
+      }
+
+      @keyframes vault-dot-bounce {
+        0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+        40% { transform: scale(1); opacity: 1; }
+      }
+
+      /* Prevent FOUC: hide root until JS runs */
+      #root {
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      #root.vault-ready {
+        opacity: 1;
+      }
+    </style>
+    <script>
+      // Apply saved theme BEFORE first paint — eliminates theme flash
+      (function() {
+        try {
+          var theme = localStorage.getItem('rps_theme') || 'dark';
+          var html = document.documentElement;
+          html.classList.remove('dark', 'light');
+          if (theme === 'light') {
+            html.classList.remove('dark');
+          } else {
+            html.classList.add('dark');
+          }
+        } catch(e) {
+          // localStorage unavailable — stay dark
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-DejwtqRQ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-VzmBhSRu.css">
+  </head>
+  <body>
+    <!-- Pre-render loading screen — removed by main.tsx once React mounts -->
+    <div id="vault-loading" aria-label="Loading RPS Digital Vault" role="status">
+      <div class="vault-logo">🔒</div>
+      <div class="vault-title">RPS Digital Vault</div>
+      <div class="vault-subtitle">Secure Student Drive</div>
+      <div class="vault-spinner">
+        <div class="vault-dot"></div>
+        <div class="vault-dot"></div>
+        <div class="vault-dot"></div>
+      </div>
+      <div class="vault-status">Initializing secure vault...</div>
+    </div>
+
+    <div id="root"></div>
+  </body>
+</html>

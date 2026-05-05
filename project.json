@@ -1,0 +1,31 @@
+{
+  "overview": "RPS Digital Vault is a production-grade student vault with file management, revision tools, analytics, leaderboard, gesture controls, AI assistant, and more — built for stability and smooth mobile performance.",
+  "features": [
+    "File management with drag-and-drop upload",
+    "File view counter and sorting system",
+    "Formula Wall with Math and Physics chapters",
+    "Chat Coming Soon placeholder",
+    "Revision mode with XP and streaks",
+    "Quiz with accuracy tracking",
+    "Analytics dashboard",
+    "Leaderboard",
+    "Gesture writing pad and command panel",
+    "AI assistant with offline fallback",
+    "Download progress bar",
+    "Multi-fingerprint login",
+    "Role-based access (User/Moderator/Admin)",
+    "Vault Calculator with scientific mode"
+  ],
+  "category": "productivity",
+  "tags": [
+    "vault",
+    "student",
+    "files",
+    "notes",
+    "revision",
+    "quiz",
+    "analytics",
+    "formulas"
+  ],
+  "last_updated": "2026-05-04T18:48:12.810Z"
+}
